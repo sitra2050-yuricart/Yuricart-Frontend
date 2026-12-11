@@ -173,6 +173,10 @@ export function updateAdminOrder(id: string, body: Record<string, unknown>) {
   return adminApiRequest<AdminOrder>(`/admin/orders/${id}`, { method: "PATCH", body });
 }
 
+export function deleteAdminOrder(id: string) {
+  return adminApiRequest<{ id: string }>(`/admin/orders/${id}`, { method: "DELETE" });
+}
+
 export function getAdminCoupons(params: Record<string, string | number | boolean | undefined>) {
   return adminApiRequest<AdminCoupon[]>("/admin/coupons", { params });
 }
