@@ -2,6 +2,8 @@ import { trackOrder } from "@/lib/api/orders";
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
+import { ORDER_EMAIL_COOKIE } from "@/lib/order-access";
 import { formatDate } from "date-fns";
 import { Check, MessageCircle, PackageCheck, Truck } from "lucide-react";
 import ClearCart from "./ClearCart";
@@ -28,7 +30,9 @@ const NEXT_STEPS = [
 ];
 
 export default async function Page({ searchParams }: PageProps) {
-  const { orderNumber, email } = await searchParams;
+  const { orderNumber, email: emailParam } = await searchParams;
+  // Next already URL-decodes cookie values.
+  const email = emailParam || (await cookies()).get(ORDER_EMAIL_COOKIE)?.value;
 
   if (!orderNumber || !email) {
     notFound();

@@ -29,6 +29,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { trackAddPaymentInfo, trackPurchase } from "@/lib/metaPixel";
+import { rememberOrderEmail } from "@/lib/order-access";
 
 type PaymentMethod = "cod" | "whatsapp" | "mpesa";
 
@@ -167,8 +168,9 @@ export default function CheckoutPage() {
       });
 
       clearCartMutation.mutate();
+      rememberOrderEmail(form.email);
       router.push(
-        `/checkout-success?orderNumber=${encodeURIComponent(order.orderNumber)}&email=${encodeURIComponent(form.email)}`,
+        `/checkout-success?orderNumber=${encodeURIComponent(order.orderNumber)}`,
       );
     } catch (error) {
       console.error(error);

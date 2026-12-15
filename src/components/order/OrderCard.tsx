@@ -7,6 +7,7 @@ import ProductImage from "@/components/ProductImage";
 import { OrderStatusPill } from "@/components/order/status";
 import { formatCurrency } from "@/lib/utils";
 import type { Order } from "@/lib/api/types";
+import { rememberOrderEmail } from "@/lib/order-access";
 
 const MAX_THUMBS = 3;
 
@@ -16,12 +17,16 @@ export default function OrderCard({ order }: { order: Order }) {
   const units = items.reduce((sum, item) => sum + item.quantity, 0);
   const first = items[0];
   const extra = items.length - 1;
-  const href = `/checkout-success?orderNumber=${encodeURIComponent(order.orderNumber)}&email=${encodeURIComponent(order.email)}`;
+  const href = `/checkout-success?orderNumber=${encodeURIComponent(order.orderNumber)}`;
+  // pointerdown also covers middle-click and open-in-new-tab; click covers the keyboard.
+  const rememberEmail = () => rememberOrderEmail(order.email);
 
   return (
     <article className="rounded-2xl bg-white ring-1 ring-gray-900/10 transition hover:ring-primary/30">
       <Link
         href={href}
+        onPointerDown={rememberEmail}
+        onClick={rememberEmail}
         className="group flex flex-col gap-3 rounded-2xl p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
