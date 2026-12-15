@@ -7,6 +7,7 @@ import { useMemo } from "react";
 import { useToast } from "./use-toast";
 import { getProductEffectivePrice } from "@/lib/api/product-utils";
 import { trackAddToCart } from "@/lib/metaPixel";
+import { trackGoogleAddToCart } from "@/lib/gtag";
 
 const queryKey = ["cart"];
 
@@ -55,6 +56,18 @@ export function useAddItemToCart() {
         value: unitPrice * variables.quantity,
         currency: variables.product.currency || "KES",
         num_items: variables.quantity,
+      });
+      trackGoogleAddToCart({
+        items: [
+          {
+            item_id: variables.product._id,
+            item_name: variables.product.title,
+            price: unitPrice,
+            quantity: variables.quantity,
+          },
+        ],
+        value: unitPrice * variables.quantity,
+        currency: variables.product.currency || "KES",
       });
       toast({ description: "Item added to cart" });
       queryClient.setQueryData(queryKey, data);

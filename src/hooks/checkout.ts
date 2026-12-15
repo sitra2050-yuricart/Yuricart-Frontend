@@ -10,6 +10,7 @@ import {
   trackAddToCart,
   trackInitiateCheckout,
 } from "@/lib/metaPixel";
+import { trackGoogleAddToCart, trackGoogleBeginCheckout } from "@/lib/gtag";
 
 export function useCartCheckout() {
   const router = useRouter();
@@ -38,6 +39,16 @@ export function useCartCheckout() {
       currency: items[0]?.currency || "KES",
       num_items: items.reduce((sum, item) => sum + item.quantity, 0),
       content_type: "product",
+    });
+    trackGoogleBeginCheckout({
+      items: items.map((item) => ({
+        item_id: item.productId,
+        item_name: item.title,
+        price: getUnitPrice(item),
+        quantity: item.quantity,
+      })),
+      value: subtotal,
+      currency: items[0]?.currency || "KES",
     });
 
     setPending(true);
@@ -97,6 +108,17 @@ export function useQuickBuy() {
         currency,
         num_items: values.quantity,
       });
+
+      const googleItems = [
+        {
+          item_id: values.product._id,
+          item_name: values.product.title,
+          price: unitPrice,
+          quantity: values.quantity,
+        },
+      ];
+      trackGoogleAddToCart({ items: googleItems, value, currency });
+      trackGoogleBeginCheckout({ items: googleItems, value, currency });
 
       clearCart();
       addItem(values);

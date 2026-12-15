@@ -9,6 +9,8 @@ import { ThemeProvider } from "next-themes";
 import WhatsAppButton from "@/components/ui/WhatsAppButton";
 import AppChrome from "@/components/AppChrome";
 import MetaPixel from "@/components/MetaPixel";
+import GoogleAdsTracking from "@/components/GoogleAdsTracking";
+import { GOOGLE_ADS_ID } from "@/lib/gtag";
 import Script from "next/script";
 import NextTopLoader from "nextjs-toploader";
 import { Analytics } from "@vercel/analytics/next";
@@ -65,6 +67,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+  const googleAdsId = GOOGLE_ADS_ID;
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -75,12 +78,13 @@ export default function RootLayout({
           src="https://www.googletagmanager.com/gtag/js?id=G-CCEKQ4Y5C6"
           strategy="lazyOnload"
         />
-        <Script id="google-analytics" strategy="lazyOnload">
+        <Script id="google-analytics" strategy="afterInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
             gtag('config', 'G-CCEKQ4Y5C6');
+            ${googleAdsId ? `gtag('config', '${googleAdsId}');` : ""}
           `}
         </Script>
         {metaPixelId ? (
@@ -116,6 +120,7 @@ export default function RootLayout({
           </noscript>
         ) : null}
         <MetaPixel />
+        <GoogleAdsTracking />
         {/* Thin progress bar for every page change. Orange shows on both the navy header and white pages. */}
         <NextTopLoader color="#C2410C" height={3} showSpinner={false} shadow={false} speed={250} crawlSpeed={150} />
         <ThemeProvider

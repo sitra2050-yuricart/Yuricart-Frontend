@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { formatDate } from "date-fns";
 import { Check, MessageCircle, PackageCheck, Truck } from "lucide-react";
 import ClearCart from "./ClearCart";
+import GooglePurchaseTracker from "./GooglePurchaseTracker";
 import Order from "@/components/Order";
 import ManualPaymentNotice from "@/components/ManualPaymentNotice";
 import { buildPageMetadata } from "@/lib/seo";
@@ -121,6 +122,20 @@ export default async function Page({ searchParams }: PageProps) {
         </section>
 
         {orderCreatedDate && orderCreatedDate.getTime() > Date.now() - 60_000 * 5 && <ClearCart />}
+        {/* Only orders placed in the last 30 minutes count, so an old order opened from a new device is not reported again. */}
+        {orderCreatedDate && orderCreatedDate.getTime() > Date.now() - 60_000 * 30 && (
+          <GooglePurchaseTracker
+            orderNumber={order.orderNumber}
+            total={order.total}
+            shipping={order.shipping}
+            items={order.items.map((item) => ({
+              item_id: item.productId,
+              item_name: item.title,
+              price: item.price,
+              quantity: item.quantity,
+            }))}
+          />
+        )}
       </div>
     </main>
   );
