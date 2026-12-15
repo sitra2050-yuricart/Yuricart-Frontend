@@ -27,6 +27,7 @@ import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useCartHydrated } from "@/hooks/useCartHydrated";
 import { getUnitPrice } from "@/lib/api/product-utils";
+import { trackGoogleBeginCheckout } from "@/lib/gtag";
 
 interface ShoppingCartButtonProps {
   initialData: LegacyCart | null;
@@ -70,6 +71,16 @@ export default function ShoppingCartButton({
     closeDrawer();
     // Already on the checkout: there is nowhere to navigate, so do not spin.
     if (pathname === "/checkout") return;
+    trackGoogleBeginCheckout({
+      items: items.map((item) => ({
+        item_id: item.productId,
+        item_name: item.title,
+        price: getUnitPrice(item),
+        quantity: item.quantity,
+      })),
+      value: items.reduce((sum, item) => sum + getUnitPrice(item) * item.quantity, 0),
+      currency: items[0]?.currency || "KES",
+    });
     setCheckoutPending(true);
     router.push("/checkout");
   }
