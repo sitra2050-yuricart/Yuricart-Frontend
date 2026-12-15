@@ -16,9 +16,7 @@
  */
 
 export const GA_MEASUREMENT_ID = "G-CCEKQ4Y5C6";
-// Public ID, safe to ship. The env var overrides it if the account ever changes.
-export const GOOGLE_ADS_ID =
-  process.env.NEXT_PUBLIC_GOOGLE_ADS_ID || "AW-18626785983";
+export const GOOGLE_ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
 
 const LABELS = {
   purchase: process.env.NEXT_PUBLIC_GOOGLE_ADS_LABEL_PURCHASE,
