@@ -68,6 +68,7 @@ export default function RootLayout({
 }>) {
   const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
   const googleAdsId = GOOGLE_ADS_ID;
+  const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -87,6 +88,21 @@ export default function RootLayout({
             ${googleAdsId ? `gtag('config', '${googleAdsId}');` : ""}
           `}
         </Script>
+        {gtmId ? (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`}
+              strategy="afterInteractive"
+            />
+            <Script id="google-tag-container" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+              `}
+            </Script>
+          </>
+        ) : null}
         {metaPixelId ? (
           <Script id="meta-pixel" strategy="lazyOnload">
             {`
