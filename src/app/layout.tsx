@@ -73,6 +73,19 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Google tag container, as plain tags at the top of <head> so crawlers that do not run JavaScript see it too. */}
+        {gtmId ? (
+          <>
+            <script async src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`} />
+            <script
+              dangerouslySetInnerHTML={{
+                __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`,
+              }}
+            />
+          </>
+        ) : null}
         <link rel="preconnect" href="https://res.cloudinary.com" />
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
         <Script
@@ -88,21 +101,6 @@ export default function RootLayout({
             ${googleAdsId ? `gtag('config', '${googleAdsId}');` : ""}
           `}
         </Script>
-        {gtmId ? (
-          <>
-            <Script
-              src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`}
-              strategy="afterInteractive"
-            />
-            <Script id="google-tag-container" strategy="afterInteractive">
-              {`
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-              `}
-            </Script>
-          </>
-        ) : null}
         {metaPixelId ? (
           <Script id="meta-pixel" strategy="lazyOnload">
             {`
